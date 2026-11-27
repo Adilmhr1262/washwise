@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WashWise — Know what needs washing, and when.</title>
+<meta name="description" content="WashWise is a personal laundry and clothing usage tracker. Record wears, see what needs washing, keep a laundry history. All data stays on your device.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0891B2">
+<link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="brand" href="#dashboard">
+      <img class="brand-icon" src="assets/icon-192.png" alt="" width="36" height="36">
+      <span class="brand-text"><span class="brand-name">WashWise</span><span class="brand-tag">Know what needs washing, and when.</span></span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a class="nav-link" href="#dashboard" data-nav="dashboard">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a class="nav-link" href="#clothes" data-nav="clothes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 7l2 3 1-1v11h10V9l1 1 2-3-4-3a3 3 0 0 1-8 0Z"/></svg>
+        <span>My Clothes</span>
+      </a>
+      <a class="nav-link" href="#laundry" data-nav="laundry">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg>
+        <span>Laundry</span>
+      </a>
+      <a class="nav-link" href="#settings" data-nav="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95a7 7 0 0 0-2.42-1.4L13.7 2.6h-3.4l-.38 2.54a7 7 0 0 0-2.42 1.4l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.42 1.4l.38 2.54h3.4l.38-2.54a7 7 0 0 0 2.42-1.4l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4Z"/></svg>
+        <span>Settings</span>
+      </a>
+    </nav>
+    <p class="sidebar-note">All data stays on this device. No accounts, no tracking.</p>
+  </aside>
+
+  <main class="content">
+    <div id="storage-warning" class="warning" hidden></div>
+
+    <!-- Dashboard -->
+    <section class="page" id="page-dashboard" aria-labelledby="dashboard-heading">
+      <h1 id="dashboard-heading">Dashboard</h1>
+      <p class="page-intro">Your laundry, at a glance.</p>
+      <div class="stats" role="group" aria-label="Laundry statistics">
+        <div class="stat"><span class="stat-value" id="stat-total">0</span><span class="stat-label">Total Clothes</span></div>
+        <div class="stat"><span class="stat-value stat-clean" id="stat-clean">0</span><span class="stat-label">Clean</span></div>
+        <div class="stat"><span class="stat-value stat-worn" id="stat-worn">0</span><span class="stat-label">Worn</span></div>
+        <div class="stat"><span class="stat-value stat-needs" id="stat-needs">0</span><span class="stat-label">Needs Washing</span></div>
+      </div>
+      <div id="dashboard-empty" class="empty-state">
+        <p class="empty-title">Your laundry, under control.</p>
+        <p>Add your first clothing item to start tracking wears and washes.</p>
+        <button type="button" class="btn btn-primary" data-add-clothing>Add Clothing</button>
+      </div>
+      <div id="dashboard-content" hidden>
+        <div class="section-head">
+          <h2>Needs washing</h2>
+          <a class="link" href="#laundry">Open Laundry</a>
+        </div>
+        <div id="dashboard-needs" class="card-list"></div>
+        <div class="section-head">
+          <h2>Recently worn</h2>
+          <a class="link" href="#clothes">View all clothes</a>
+        </div>
+        <div id="dashboard-recent" class="card-list"></div>
+        <button type="button" class="btn btn-primary" data-add-clothing>Add Clothing</button>
+      </div>
+    </section>
+
+    <!-- My Clothes -->
+    <section class="page" id="page-clothes" aria-labelledby="clothes-heading" hidden>
+      <h1 id="clothes-heading">My Clothes</h1>
+      <p class="page-intro">Every item you track, with its wear count and washing threshold.</p>
+      <div class="toolbar">
+        <div class="field field-search">
+          <label for="search">Search clothes</label>
+          <input id="search" type="search" placeholder="Search name, colour or notes" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="filter-category">Category</label>
+          <select id="filter-category"></select>
+        </div>
+        <div class="field">
+          <label for="filter-status">Status</label>
+          <select id="filter-status">
+            <option value="">All statuses</option>
+            <option value="clean">Clean</option>
+            <option value="worn">Worn</option>
+            <option value="needs-washing">Needs Washing</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sort">Sort by</label>
+          <select id="sort">
+            <option value="recent">Recently added</option>
+            <option value="most-worn">Most worn</option>
+            <option value="priority">Washing priority</option>
+            <option value="alphabetical">Alphabetical</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary toolbar-add" data-add-clothing>Add Clothing</button>
+      </div>
+      <p id="clothes-count" class="count" aria-live="polite"></p>
+      <div id="clothes-empty" class="empty-state" hidden>
+        <p class="empty-title">No clothes yet.</p>
+        <p>Add your first item to start tracking.</p>
+        <button type="button" class="btn btn-primary" data-add-clothing>Add Clothing</button>
+      </div>
+      <div id="clothes-nomatch" class="empty-state" hidden>
+        <p class="empty-title">Nothing matches.</p>
+        <p>Try a different search or clear the filters.</p>
+        <button type="button" class="btn" id="clear-filters">Clear search and filters</button>
+      </div>
+      <div id="clothes-list" class="card-grid"></div>
+    </section>
+
+    <!-- Laundry -->
+    <section class="page" id="page-laundry" aria-labelledby="laundry-heading" hidden>
+      <h1 id="laundry-heading">Laundry</h1>
+      <p class="page-intro">Items that reached their washing threshold, and your washing history.</p>
+      <h2>Needs washing now</h2>
+      <div id="laundry-empty" class="empty-state">
+        <p class="empty-title">Nothing needs washing.</p>
+        <p>Items appear here automatically once they reach their washing threshold.</p>
+      </div>
+      <div id="laundry-content" hidden>
+        <div class="bulk-bar">
+          <label class="bulk-select"><input type="checkbox" id="select-all"> <span>Select all</span></label>
+          <span id="selected-count" class="count" aria-live="polite"></span>
+          <button type="button" class="btn btn-primary" id="bulk-wash" disabled>Mark selected as washed</button>
+        </div>
+        <div id="laundry-list" class="card-list"></div>
+      </div>
+      <h2>Washing history</h2>
+      <div id="history-empty" class="empty-state">
+        <p class="empty-title">No washes recorded yet.</p>
+        <p>Mark an item as washed and it will show up here.</p>
+      </div>
+      <ul id="history-list" class="history-list"></ul>
+    </section>
+
+    <!-- Settings -->
+    <section class="page" id="page-settings" aria-labelledby="settings-heading" hidden>
+      <h1 id="settings-heading">Settings</h1>
+      <p class="page-intro">Theme, backups and your data.</p>
+
+      <h2>Appearance</h2>
+      <fieldset class="theme-field">
+        <legend>Theme</legend>
+        <label><input type="radio" name="theme" value="light"> Light</label>
+        <label><input type="radio" name="theme" value="dark"> Dark</label>
+        <label><input type="radio" name="theme" value="system"> System</label>
+      </fieldset>
+
+      <h2>Backup and export</h2>
+      <div class="settings-actions">
+        <button type="button" class="btn" id="export-json">Export backup (JSON)</button>
+        <button type="button" class="btn" id="export-csv">Export laundry history (CSV)</button>
+        <label class="btn btn-file" for="import-file">Import backup (JSON)</label>
+        <input type="file" id="import-file" accept=".json,application/json" class="visually-hidden-input">
+      </div>
+      <p class="hint">Import checks the whole file first. If anything in it is invalid, nothing is replaced.</p>
+      <p id="import-message" class="message" aria-live="polite" hidden></p>
+
+      <div id="corrupt-box" class="warning-box" hidden>
+        <h2>Recovered data problem</h2>
+        <p>The data saved on this device was damaged, so WashWise started empty. The damaged copy was kept for you.</p>
+        <button type="button" class="btn" id="download-corrupt">Download damaged data</button>
+        <button type="button" class="btn" id="dismiss-corrupt">Dismiss</button>
+      </div>
+
+      <h2>About</h2>
+      <p class="about">WashWise stores everything in this browser only (localStorage). There are no accounts, no servers and no external requests. It works offline after the first load, thanks to a service worker that caches the app files.</p>
+
+      <h2 class="danger-heading">Delete all data</h2>
+      <p class="hint">This permanently deletes every clothing item, every washing history entry and your settings. This cannot be undone.</p>
+      <div class="delete-box">
+        <label for="delete-confirm">Type <strong>DELETE</strong> to enable deletion</label>
+        <input id="delete-confirm" type="text" placeholder="DELETE" autocomplete="off" autocapitalize="characters">
+        <button type="button" class="btn btn-danger" id="delete-all" disabled>Delete all data</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Sections">
+    <a class="bottom-link" href="#dashboard" data-nav="dashboard">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+      <span>Dashboard</span>
+    </a>
+    <a class="bottom-link" href="#clothes" data-nav="clothes">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 4 7l2 3 1-1v11h10V9l1 1 2-3-4-3a3 3 0 0 1-8 0Z"/></svg>
+      <span>Clothes</span>
+    </a>
+    <a class="bottom-link" href="#laundry" data-nav="laundry">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></svg>
+      <span>Laundry</span>
+    </a>
+    <a class="bottom-link" href="#settings" data-nav="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95a7 7 0 0 0-2.42-1.4L13.7 2.6h-3.4l-.38 2.54a7 7 0 0 0-2.42 1.4l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.42 1.4l.38 2.54h3.4l.38-2.54a7 7 0 0 0 2.42-1.4l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4Z"/></svg>
+      <span>Settings</span>
+    </a>
+  </nav>
+</div>
+
+<dialog id="item-dialog" aria-labelledby="item-dialog-title">
+  <form id="item-form" method="dialog" novalidate>
+    <h2 id="item-dialog-title">Add clothing</h2>
+    <p id="form-errors" class="form-errors" role="alert" hidden></p>
+    <div class="form-grid">
+      <div class="field">
+        <label for="f-name">Clothing name</label>
+        <input id="f-name" type="text" required minlength="2" maxlength="100" autocomplete="off" placeholder="e.g. Black T-shirt">
+        <p class="hint">2–100 characters.</p>
+      </div>
+      <div class="field">
+        <label for="f-category">Category</label>
+        <select id="f-category"></select>
+      </div>
+      <div class="field">
+        <label for="f-colour">Colour (optional)</label>
+        <input id="f-colour" type="text" maxlength="100" autocomplete="off" placeholder="e.g. Navy">
+      </div>
+      <div class="field">
+        <label for="f-threshold">Wash after (wears)</label>
+        <input id="f-threshold" type="number" required min="1" max="100" step="1" value="3" inputmode="numeric">
+        <p class="hint">Whole number, 1–100.</p>
+      </div>
+      <div class="field">
+        <label for="f-wearcount">Current wear count</label>
+        <input id="f-wearcount" type="number" required min="0" step="1" value="0" inputmode="numeric">
+        <p class="hint">Whole number, 0 or more. New items start at 0.</p>
+      </div>
+      <div class="field">
+        <label for="f-lastwashed">Last washed date (optional)</label>
+        <input id="f-lastwashed" type="date">
+      </div>
+      <div class="field field-wide">
+        <label for="f-notes">Notes (optional)</label>
+        <textarea id="f-notes" rows="3" maxlength="500" placeholder="Anything worth remembering about this item"></textarea>
+        <p class="hint">At most 500 characters.</p>
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="item-cancel">Cancel</button>
+      <button type="submit" class="btn btn-primary" id="item-save">Save clothing</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h2 id="confirm-title">Delete this item?</h2>
+    <p id="confirm-text">This removes the clothing item. Washing history entries for it are kept.</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="confirm-cancel">Cancel</button>
+      <button type="submit" class="btn btn-danger" id="confirm-ok" value="ok">Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
